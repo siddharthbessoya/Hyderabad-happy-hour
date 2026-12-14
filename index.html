@@ -1,35 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Hyderabad Happy Hour Finder</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5pm.hyd — Hyderabad Happy Hour Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <h1>🍻 Hyderabad Happy Hour Finder</h1>
-  <p>Find the best happy hour deals across the city.</p>
-
-  <div class="bar-card">
-    <h2>Sky High Rooftop</h2>
-    <p>📍 Jubilee Hills</p>
-    <p>🕔 Happy Hour: 5 PM – 8 PM, Mon–Fri</p>
-    <p>🍺 Deal: 1+1 on all beer</p>
+  <!-- Top Utility Ticker (5pm.nyc inspired) -->
+  <div class="top-ticker">
+    <div class="ticker-inner">
+      <span class="live-dot"></span>
+      <span id="liveClockText">HYDERABAD LIVE CLOCK</span>
+      <span class="sep">•</span>
+      <span id="liveOpenBanner">Checking active happy hours...</span>
+      <span class="sep">•</span>
+      <button class="ticker-btn" id="openSuggestModalBtn">+ Submit / Update a Bar</button>
+    </div>
   </div>
 
-  <div class="bar-card">
-    <h2>Brew Room</h2>
-    <p>📍 Gachibowli</p>
-    <p>🕔 Happy Hour: 4 PM – 7 PM, Daily</p>
-    <p>🍺 Deal: 40% off on cocktails</p>
+  <!-- Main Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="brand-block">
+        <div class="logo-row">
+          <span class="logo-badge">5PM</span>
+          <h1>5pm<span class="accent">.hyd</span></h1>
+        </div>
+        <p class="tagline">Every happy hour, sundowner &amp; nightclub deal across Hyderabad — filtered by vibe, crowd &amp; stag rules.</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button class="view-btn active" data-view="list" id="btnListView">☰ List</button>
+          <button class="view-btn" data-view="map" id="btnMapView">🗺️ Map</button>
+          <button class="view-btn" data-view="crawl" id="btnCrawlView">🍻 Crawl (<span id="crawlCount">0</span>)</button>
+        </div>
+        <button class="random-btn" id="spinBtn" title="Pick a random active bar">🎲 Feeling Lucky</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Quick Vibe & Crowd Pills (5pm.nyc fast-filter bar + Gen-Z Crowd + Music Scene) -->
+  <section class="quick-strip">
+    <div class="container">
+      <div class="pill-group">
+        <span class="group-label">TIME &amp; TRUST:</span>
+        <button class="chip chip-live active" id="chipHappeningNow">🟢 Happening Now</button>
+        <button class="chip" id="chipVerified">✓ Verified Only</button>
+        <button class="chip" id="chipCheap">💸 Under ₹200 Beer</button>
+        <button class="chip" id="chipWeekend">🎉 Weekend HH</button>
+        <button class="chip" id="chipStagFree">🕺 Stags Free</button>
+      </div>
+
+      <div class="pill-group">
+        <span class="group-label">CROWD PROFILE:</span>
+        <button class="chip crowd-chip" data-crowd="ALL">All Crowds</button>
+        <button class="chip crowd-chip crowd-lit" data-crowd="LIT">🔥 LIT (Peak Party)</button>
+        <button class="chip crowd-chip crowd-mid" data-crowd="MID">⚡ MID (Lively Mix)</button>
+        <button class="chip crowd-chip crowd-base" data-crowd="BASE">🧊 BASE (Chill / Low-Key)</button>
+      </div>
+
+      <div class="pill-group">
+        <span class="group-label">MUSIC &amp; NIGHTLIFE:</span>
+        <button class="chip music-chip" data-music="ALL">All Scenes</button>
+        <button class="chip music-chip" data-music="club">🪩 Nightclub / Dancefloor</button>
+        <button class="chip music-chip" data-music="dj">🎧 Live DJ Sets</button>
+        <button class="chip music-chip" data-music="live">🎸 Live Band</button>
+        <button class="chip music-chip" data-music="chill">🍸 Chill / Ambient</button>
+        <button class="chip music-chip" data-music="sports">📺 Match Screening</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Search & Dropdown Filter Bar -->
+  <section class="filter-bar">
+    <div class="container filter-grid">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search bar, Jubilee Hills, 1+1, rooftop, metro..." />
+        <button id="clearSearchBtn" class="clear-x" title="Clear search">✕</button>
+      </div>
+
+      <select id="areaSelect" aria-label="Neighborhood">
+        <option value="ALL">📍 All Hyderabad Areas (24)</option>
+      </select>
+
+      <select id="typeSelect" aria-label="Venue Type">
+        <option value="ALL">🏢 All Venue Types</option>
+        <option value="Brewery">🍺 Brewery</option>
+        <option value="Rooftop">🌇 Rooftop</option>
+        <option value="Nightclub">🪩 Nightclub</option>
+        <option value="Pub">🍻 Pub</option>
+        <option value="Sports Bar">⚽ Sports Bar</option>
+        <option value="Lounge">🍸 Lounge</option>
+        <option value="Dive Bar">🥃 Dive Bar</option>
+      </select>
+
+      <select id="stagSelect" aria-label="Stag Policy">
+        <option value="ALL">👥 Any Entry Policy</option>
+        <option value="Stags Allowed Free">Stags Allowed Free</option>
+        <option value="Cover Charge for Stags">Cover Charge for Stags</option>
+        <option value="Stags Before 8 PM Only">Stags Before 8 PM Only</option>
+        <option value="Couple Only">Couple Only</option>
+      </select>
+
+      <select id="sortSelect" aria-label="Sort by">
+        <option value="active">Sort: Live First</option>
+        <option value="lit">Sort: Most LIT 🔥</option>
+        <option value="base">Sort: Most Chill / BASE 🧊</option>
+        <option value="price">Sort: Cheapest Beer ₹</option>
+        <option value="name">Sort: A → Z</option>
+      </select>
+    </div>
+
+    <div class="container results-meta">
+      <div class="count-wrap">
+        <strong id="resultCount">1,000</strong> <span>spots match</span>
+        <button id="resetAllBtn" class="reset-link">Reset all filters</button>
+      </div>
+      <div class="legend-inline">
+        <span><i class="eq-mini"><span></span><span></span><span></span></i> Music Energy</span>
+        <span>•</span>
+        <span><strong>BASE</strong> → <strong>MID</strong> → <strong>LIT</strong> Crowd Meter</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIST VIEW -->
+  <main class="container" id="listViewSection">
+    <div id="barsGrid" class="bars-grid"></div>
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="load-more-btn">Show 30 more bars</button>
+    </div>
+  </main>
+
+  <!-- MAP VIEW -->
+  <section class="container hidden" id="mapViewSection">
+    <div class="map-shell">
+      <div id="hydMap"></div>
+      <div class="map-note">Showing up to 150 matching spots on map. Click any pin for happy hour deal, music scene &amp; crowd tier.</div>
+    </div>
+  </section>
+
+  <!-- BAR CRAWL PLANNER VIEW (5pm.nyc signature feature) -->
+  <section class="container hidden" id="crawlViewSection">
+    <div class="crawl-box">
+      <div class="crawl-header">
+        <div>
+          <h2>🍻 Hyderabad Bar Crawl Route</h2>
+          <p>Tap <strong>"+ Crawl"</strong> on any bar card to build your night route and share it on WhatsApp.</p>
+        </div>
+        <div class="crawl-actions">
+          <button id="copyCrawlBtn" class="primary-btn">📋 Copy WhatsApp Itinerary</button>
+          <button id="clearCrawlBtn" class="secondary-btn">Clear Route</button>
+        </div>
+      </div>
+      <div id="crawlList" class="crawl-list"></div>
+    </div>
+  </section>
+
+  <!-- Spin / Random Pick Modal -->
+  <div class="modal-backdrop hidden" id="luckyModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeLuckyModal">✕</button>
+      <div class="modal-eyebrow">🎲 TONIGHT'S PICK</div>
+      <div id="luckyContent"></div>
+      <div class="modal-footer-btns">
+        <button id="spinAgainBtn" class="primary-btn">🎲 Spin Again</button>
+        <button id="closeLuckyBtn2" class="secondary-btn">Done</button>
+      </div>
+    </div>
   </div>
 
-  <div class="bar-card">
-    <h2>The Beer Cafe</h2>
-    <p>📍 Banjara Hills</p>
-    <p>🕔 Happy Hour: 5 PM – 9 PM, Mon–Sat</p>
-    <p>🍺 Deal: Buy 2 Get 1 Free on draft beer</p>
+  <!-- Suggest a Bar Modal -->
+  <div class="modal-backdrop hidden" id="suggestModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeSuggestModal">✕</button>
+      <div class="modal-eyebrow">COMMUNITY DATA</div>
+      <h3>Submit a Hyderabad Happy Hour</h3>
+      <p class="modal-sub">Know a deal in Jubilee Hills, Gachibowli, or Madhapur that's missing? Drop it below.</p>
+      <form id="suggestForm" class="suggest-form">
+        <input type="text" id="sugName" placeholder="Bar / Club Name (e.g. Zero40 Brewing)" required />
+        <input type="text" id="sugArea" placeholder="Neighborhood (e.g. Financial District)" required />
+        <input type="text" id="sugDeal" placeholder="Happy Hour Deal & Timings (e.g. 1+1 Beer, 4-8 PM)" required />
+        <select id="sugCrowd">
+          <option value="LIT">Crowd Vibe: LIT 🔥 (High Energy / Club)</option>
+          <option value="MID" selected>Crowd Vibe: MID ⚡ (Lively / Social)</option>
+          <option value="BASE">Crowd Vibe: BASE 🧊 (Chill / Low-Key)</option>
+        </select>
+        <button type="submit" class="primary-btn">Add to Local Preview</button>
+      </form>
+    </div>
   </div>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>5pm.hyd</strong> — Built for Hyderabad nightlife &amp; happy hour hunters.
+        <span class="muted">Sample dataset loaded (1,000 venues) — replace <code>bars.js</code> with verified calls as you go.</span>
+      </div>
+      <div>
+        <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="bars.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

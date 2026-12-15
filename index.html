@@ -2,29 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>5pm.hyd — Hyderabad Happy Hour Finder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
 
-  <!-- Top Utility Ticker (5pm.nyc inspired) -->
   <div class="top-ticker">
     <div class="ticker-inner">
       <span class="live-dot"></span>
-      <span id="liveClockText">HYDERABAD LIVE CLOCK</span>
+      <span id="liveClockText">HYD CLOCK</span>
       <span class="sep">•</span>
-      <span id="liveOpenBanner">Checking active happy hours...</span>
-      <span class="sep">•</span>
-      <button class="ticker-btn" id="openSuggestModalBtn">+ Submit / Update a Bar</button>
+      <span id="liveOpenBanner">Loading venues...</span>
+      <button class="ticker-btn" id="openSuggestModalBtn">+ Add Bar</button>
     </div>
   </div>
 
-  <!-- Main Header -->
   <header class="site-header">
     <div class="header-container">
       <div class="brand-block">
@@ -32,7 +29,7 @@
           <span class="logo-badge">5PM</span>
           <h1>5pm<span class="accent">.hyd</span></h1>
         </div>
-        <p class="tagline">Every happy hour, sundowner &amp; nightclub deal across Hyderabad — filtered by vibe, crowd &amp; stag rules.</p>
+        <p class="tagline">Hyderabad happy hours, breweries &amp; clubs — filtered by HH Now, crowd &amp; stag rules.</p>
       </div>
 
       <div class="header-actions">
@@ -46,109 +43,108 @@
     </div>
   </header>
 
-  <!-- Quick Vibe & Crowd Pills (5pm.nyc fast-filter bar + Gen-Z Crowd + Music Scene) -->
   <section class="quick-strip">
     <div class="container">
       <div class="pill-group">
         <span class="group-label">TIME &amp; TRUST:</span>
-        <button class="chip chip-live active" id="chipHappeningNow">🟢 Happening Now</button>
-        <button class="chip" id="chipVerified">✓ Verified Only</button>
-        <button class="chip" id="chipCheap">💸 Under ₹200 Beer</button>
+        <button class="chip chip-live active" id="chipHappeningNow">🟢 HH Now</button>
+        <button class="chip" id="chipVerified">✓ Verified HH</button>
+        <button class="chip" id="chipCheap">💸 Under ₹200</button>
         <button class="chip" id="chipWeekend">🎉 Weekend HH</button>
         <button class="chip" id="chipStagFree">🕺 Stags Free</button>
       </div>
 
       <div class="pill-group">
-        <span class="group-label">CROWD PROFILE:</span>
-        <button class="chip crowd-chip" data-crowd="ALL">All Crowds</button>
-        <button class="chip crowd-chip crowd-lit" data-crowd="LIT">🔥 LIT (Peak Party)</button>
-        <button class="chip crowd-chip crowd-mid" data-crowd="MID">⚡ MID (Lively Mix)</button>
-        <button class="chip crowd-chip crowd-base" data-crowd="BASE">🧊 BASE (Chill / Low-Key)</button>
-      </div>
-
-      <div class="pill-group">
-        <span class="group-label">MUSIC &amp; NIGHTLIFE:</span>
-        <button class="chip music-chip" data-music="ALL">All Scenes</button>
-        <button class="chip music-chip" data-music="club">🪩 Nightclub / Dancefloor</button>
-        <button class="chip music-chip" data-music="dj">🎧 Live DJ Sets</button>
+        <span class="group-label">CROWD &amp; MUSIC:</span>
+        <button class="chip crowd-chip active" data-crowd="ALL">All Crowds</button>
+        <button class="chip crowd-chip crowd-lit" data-crowd="LIT">🔥 LIT</button>
+        <button class="chip crowd-chip crowd-mid" data-crowd="MID">⚡ MID</button>
+        <button class="chip crowd-chip crowd-base" data-crowd="BASE">🧊 BASE</button>
+        <button class="chip music-chip active" data-music="ALL">All Scenes</button>
+        <button class="chip music-chip" data-music="club">🪩 Club</button>
+        <button class="chip music-chip" data-music="dj">🎧 DJ</button>
         <button class="chip music-chip" data-music="live">🎸 Live Band</button>
-        <button class="chip music-chip" data-music="chill">🍸 Chill / Ambient</button>
-        <button class="chip music-chip" data-music="sports">📺 Match Screening</button>
+        <button class="chip music-chip" data-music="chill">🍸 Chill</button>
+        <button class="chip music-chip" data-music="sports">📺 Sports</button>
       </div>
     </div>
   </section>
 
-  <!-- Main Search & Dropdown Filter Bar -->
   <section class="filter-bar">
     <div class="container filter-grid">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search bar, Jubilee Hills, 1+1, rooftop, metro..." />
-        <button id="clearSearchBtn" class="clear-x" title="Clear search">✕</button>
+      <div class="search-row-mobile">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search Jubilee Hills, 1+1, brewery..." />
+          <button id="clearSearchBtn" class="clear-x" title="Clear search">✕</button>
+        </div>
+        <button id="toggleMobileFiltersBtn" class="mobile-filter-toggle" aria-expanded="false">
+          ⚙️ Filters
+        </button>
       </div>
 
-      <select id="areaSelect" aria-label="Neighborhood">
-        <option value="ALL">📍 All Hyderabad Areas (24)</option>
-      </select>
+      <div class="dropdowns-group collapsed-mobile" id="dropdownsGroup">
+        <select id="areaSelect" aria-label="Neighborhood">
+          <option value="ALL">📍 All Areas</option>
+        </select>
 
-      <select id="typeSelect" aria-label="Venue Type">
-        <option value="ALL">🏢 All Venue Types</option>
-        <option value="Brewery">🍺 Brewery</option>
-        <option value="Rooftop">🌇 Rooftop</option>
-        <option value="Nightclub">🪩 Nightclub</option>
-        <option value="Pub">🍻 Pub</option>
-        <option value="Sports Bar">⚽ Sports Bar</option>
-        <option value="Lounge">🍸 Lounge</option>
-        <option value="Dive Bar">🥃 Dive Bar</option>
-      </select>
+        <select id="typeSelect" aria-label="Venue Type">
+          <option value="ALL">🏢 All Types</option>
+          <option value="Brewery">🍺 Brewery</option>
+          <option value="Rooftop">🌇 Rooftop</option>
+          <option value="Nightclub">🪩 Nightclub</option>
+          <option value="Pub">🍻 Pub</option>
+          <option value="Lounge">🍸 Lounge</option>
+          <option value="Bar & Grill">🥃 Bar &amp; Grill</option>
+          <option value="Sports Bar">⚽ Sports Bar</option>
+        </select>
 
-      <select id="stagSelect" aria-label="Stag Policy">
-        <option value="ALL">👥 Any Entry Policy</option>
-        <option value="Stags Allowed Free">Stags Allowed Free</option>
-        <option value="Cover Charge for Stags">Cover Charge for Stags</option>
-        <option value="Stags Before 8 PM Only">Stags Before 8 PM Only</option>
-        <option value="Couple Only">Couple Only</option>
-      </select>
+        <select id="stagSelect" aria-label="Stag Policy">
+          <option value="ALL">👥 Entry Policy</option>
+          <option value="Stags Allowed Free">Stags Free</option>
+          <option value="Stags Before 8 PM Only">Stags &lt; 8 PM</option>
+          <option value="Cover Charge for Stags">Stag Cover</option>
+          <option value="Couple Only">Couple Only</option>
+        </select>
 
-      <select id="sortSelect" aria-label="Sort by">
-        <option value="active">Sort: Live First</option>
-        <option value="lit">Sort: Most LIT 🔥</option>
-        <option value="base">Sort: Most Chill / BASE 🧊</option>
-        <option value="price">Sort: Cheapest Beer ₹</option>
-        <option value="name">Sort: A → Z</option>
-      </select>
+        <select id="sortSelect" aria-label="Sort by">
+          <option value="active">Sort: HH Now</option>
+          <option value="rating">Sort: Top Rated ★</option>
+          <option value="lit">Sort: Most LIT 🔥</option>
+          <option value="base">Sort: Most Chill 🧊</option>
+          <option value="price">Sort: Cheapest ₹</option>
+          <option value="name">Sort: A → Z</option>
+        </select>
+      </div>
     </div>
 
     <div class="container results-meta">
       <div class="count-wrap">
-        <strong id="resultCount">1,000</strong> <span>spots match</span>
-        <button id="resetAllBtn" class="reset-link">Reset all filters</button>
+        <strong id="resultCount">0</strong> <span>spots</span>
+        <button id="resetAllBtn" class="reset-link">Reset all</button>
       </div>
       <div class="legend-inline">
-        <span><i class="eq-mini"><span></span><span></span><span></span></i> Music Energy</span>
+        <span id="dataSourceTag">256 Hyderabad Venues</span>
         <span>•</span>
-        <span><strong>BASE</strong> → <strong>MID</strong> → <strong>LIT</strong> Crowd Meter</span>
+        <span><strong>BASE</strong> → <strong>MID</strong> → <strong>LIT</strong></span>
       </div>
     </div>
   </section>
 
-  <!-- LIST VIEW -->
   <main class="container" id="listViewSection">
     <div id="barsGrid" class="bars-grid"></div>
     <div class="load-more-wrap">
-      <button id="loadMoreBtn" class="load-more-btn">Show 30 more bars</button>
+      <button id="loadMoreBtn" class="load-more-btn hidden">Show 30 more bars</button>
     </div>
   </main>
 
-  <!-- MAP VIEW -->
   <section class="container hidden" id="mapViewSection">
     <div class="map-shell">
       <div id="hydMap"></div>
-      <div class="map-note">Showing up to 150 matching spots on map. Click any pin for happy hour deal, music scene &amp; crowd tier.</div>
+      <div class="map-note">Tap any pin for happy hour deal, music scene &amp; crowd tier.</div>
     </div>
   </section>
 
-  <!-- BAR CRAWL PLANNER VIEW (5pm.nyc signature feature) -->
   <section class="container hidden" id="crawlViewSection">
     <div class="crawl-box">
       <div class="crawl-header">
@@ -165,7 +161,26 @@
     </div>
   </section>
 
-  <!-- Spin / Random Pick Modal -->
+  <!-- Fixed Bottom Thumb Navigation for Phones -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button class="bottom-nav-btn active" data-view="list">
+      <span class="nav-ico">☰</span>
+      <span>List</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="map">
+      <span class="nav-ico">🗺️</span>
+      <span>Map</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="crawl">
+      <span class="nav-ico">🍻</span>
+      <span>Crawl (<span id="crawlCountMobile">0</span>)</span>
+    </button>
+    <button class="bottom-nav-btn lucky-nav" id="spinBtnMobile">
+      <span class="nav-ico">🎲</span>
+      <span>Lucky</span>
+    </button>
+  </nav>
+
   <div class="modal-backdrop hidden" id="luckyModal">
     <div class="modal-card">
       <button class="modal-close" id="closeLuckyModal">✕</button>
@@ -178,7 +193,6 @@
     </div>
   </div>
 
-  <!-- Suggest a Bar Modal -->
   <div class="modal-backdrop hidden" id="suggestModal">
     <div class="modal-card">
       <button class="modal-close" id="closeSuggestModal">✕</button>
@@ -202,8 +216,8 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>5pm.hyd</strong> — Built for Hyderabad nightlife &amp; happy hour hunters.
-        <span class="muted">Sample dataset loaded (1,000 venues) — replace <code>bars.js</code> with verified calls as you go.</span>
+        <strong>5pm.hyd</strong> — Hyderabad happy hour &amp; nightlife finder.
+        <span class="muted">256 real Hyderabad venues loaded — update anytime via Google Sheets or <code>bars.js</code>.</span>
       </div>
       <div>
         <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
@@ -212,7 +226,607 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="bars.js"></script>
-  <script src="script.js"></script>
+  <script src="bars.js?v=5"></script>
+  <script>
+    // OPTIONAL LIVE GOOGLE SHEET SYNC:
+    // Paste your published Google Sheet CSV link inside the quotes below to auto-sync edits:
+    const GOOGLE_SHEET_CSV_URL = "";
+
+    (async function () {
+      function parseCSV(text) {
+        const rows = [];
+        let row = [], cur = "", inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], next = text[i + 1];
+          if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = !inQuotes; }
+          else if (ch === ',' && !inQuotes) { row.push(cur); cur = ""; }
+          else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (cur !== "" || row.length > 0) { row.push(cur); rows.push(row); row = []; cur = ""; }
+          } else { cur += ch; }
+        }
+        if (cur !== "" || row.length > 0) { row.push(cur); rows.push(row); }
+        const headers = rows[0].map(h => h.trim());
+        return rows.slice(1).filter(r => r.length >= 5 && r[1]).map((r, idx) => {
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = (r[i] || "").trim(); });
+          return {
+            id: Number(obj.id) || (idx + 1),
+            name: obj.name,
+            area: obj.area || "Jubilee Hills",
+            address: obj.address || ((obj.area || "Hyderabad") + ", Hyderabad"),
+            metro: obj.metro || "Hyderabad Metro Nearby",
+            type: obj.type || "Pub",
+            deal: obj.deal || "Happy Hour Specials",
+            dealBadge: obj.dealBadge || "DEAL",
+            beerPrice: Number(String(obj.beerPrice || "249").replace(/[^0-9.]/g, "")) || 249,
+            daysLabel: obj.daysLabel || "Mon–Fri",
+            days: String(obj.days || "1,2,3,4,5").split(",").map(Number).filter(n => !isNaN(n)),
+            startHour: Number(obj.startHour) || 16,
+            endHour: Number(obj.endHour) || 20,
+            timeStr: obj.timeStr || "4:00 PM – 8:00 PM",
+            weekendHH: String(obj.weekendHH).toUpperCase() === "TRUE",
+            stag: obj.stag || "Stags Allowed Free",
+            cover: obj.cover || "No Cover",
+            verified: String(obj.verified).toUpperCase() === "TRUE",
+            rooftop: String(obj.rooftop).toUpperCase() === "TRUE",
+            valet: String(obj.valet).toUpperCase() === "TRUE",
+            liveSports: String(obj.liveSports).toUpperCase() === "TRUE",
+            musicId: obj.musicId || "dj",
+            musicLabel: obj.musicShort || "Live DJ Sets",
+            musicShort: obj.musicShort || "Live DJ Sets",
+            musicEmoji: obj.musicEmoji || "🎧",
+            musicBars: Number(obj.musicBars) || 3,
+            crowdTier: obj.crowdTier || "MID",
+            crowdTag: obj.crowdTag || "MID ⚡",
+            crowdScore: Number(obj.crowdScore) || 65,
+            crowdDesc: obj.crowdDesc || "",
+            rating: Number(obj.rating) || 4.2,
+            reviews: Number(obj.reviews) || 100,
+            phone: obj.phone || "",
+            lat: Number(obj.lat) || 17.4326,
+            lng: Number(obj.lng) || 78.4071
+          };
+        });
+      }
+
+      let allBars = [...(window.HYD_BARS || [])];
+      if (GOOGLE_SHEET_CSV_URL) {
+        try {
+          const res = await fetch(GOOGLE_SHEET_CSV_URL + "&t=" + Date.now());
+          const csvText = await res.text();
+          const parsed = parseCSV(csvText);
+          if (parsed.length > 0) {
+            allBars = parsed;
+            document.getElementById("dataSourceTag").textContent = "🟢 Live Sheet Sync";
+          }
+        } catch (err) {
+          console.warn("Google Sheet fetch failed, using bars.js backup:", err);
+        }
+      }
+
+      let filteredBars = [];
+      let visibleCount = 30;
+      let crawlIds = JSON.parse(localStorage.getItem("hyd_crawl_ids") || "[]");
+      let mapInstance = null;
+      let markersLayer = null;
+
+      const state = {
+        search: "",
+        area: "ALL",
+        type: "ALL",
+        stag: "ALL",
+        sort: "active",
+        happeningNow: true,
+        verifiedOnly: false,
+        cheapOnly: false,
+        weekendOnly: false,
+        stagFreeOnly: false,
+        crowd: "ALL",
+        music: "ALL"
+      };
+
+      function isHHNow(bar) {
+        const now = new Date();
+        const day = now.getDay();
+        const hour = now.getHours() + now.getMinutes() / 60;
+        return bar.days.includes(day) && hour >= bar.startHour && hour < bar.endHour;
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("liveClockText").textContent = `HYD ${days[now.getDay()].toUpperCase()} ${timeStr}`;
+        const activeCount = allBars.filter(isHHNow).length;
+        document.getElementById("liveOpenBanner").textContent = `${activeCount} HH Now (of ${allBars.length})`;
+      }
+
+      function initAreas() {
+        const areaSelect = document.getElementById("areaSelect");
+        areaSelect.innerHTML = `<option value="ALL">📍 All Areas (${allBars.length})</option>`;
+        const counts = {};
+        allBars.forEach(b => { counts[b.area] = (counts[b.area] || 0) + 1; });
+        Object.keys(counts).sort((a, b) => counts[b] - counts[a]).forEach(area => {
+          const opt = document.createElement("option");
+          opt.value = area;
+          opt.textContent = `${area} (${counts[area]})`;
+          areaSelect.appendChild(opt);
+        });
+      }
+
+      function renderEqualizer(level) {
+        let spans = "";
+        for (let i = 1; i <= 5; i++) {
+          spans += `<span class="${i <= level ? "on" : ""}"></span>`;
+        }
+        return `<div class="eq-bars level-${level}" title="Music energy: ${level}/5">${spans}</div>`;
+      }
+
+      function createBarCardHTML(bar) {
+        const hhActive = isHHNow(bar);
+        const inCrawl = crawlIds.includes(bar.id);
+        const stagClass = bar.stag === "Stags Allowed Free" ? "stag-free" : (bar.stag === "Couple Only" ? "stag-warn" : "");
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bar.name + " " + bar.area + " Hyderabad")}`;
+        const ratingHTML = bar.rating ? `<span class="rating-pill">★ ${bar.rating.toFixed(1)}${bar.reviews ? ` (${bar.reviews.toLocaleString()})` : ""}</span>` : "";
+        const callBtnHTML = bar.phone ? `<a href="tel:${bar.phone.replace(/\s+/g, '')}" class="card-btn">📞 Call</a>` : "";
+
+        return `
+          <article class="bar-card ${hhActive ? "is-live" : ""}">
+            <div class="card-top">
+              <div>
+                <h3 class="bar-title">
+                  ${bar.name}
+                  ${bar.verified ? `<span class="verified-badge">✓ VERIFIED</span>` : ""}
+                </h3>
+                <div class="bar-sub">
+                  <span>📍 ${bar.area} • ${bar.type}</span>
+                  ${ratingHTML}
+                </div>
+              </div>
+              <span class="status-pill ${hhActive ? "status-live" : "status-later"}">
+                ${hhActive ? "● HH NOW" : bar.daysLabel}
+              </span>
+            </div>
+
+            <div class="deal-banner ${bar.verified ? "" : "unverified-deal"}">
+              <div class="deal-head">
+                <span class="deal-tag">${bar.dealBadge}</span>
+                <span class="beer-price">Drinks ~₹${bar.beerPrice}</span>
+              </div>
+              <div class="deal-text">${bar.deal}</div>
+              <div class="deal-time">🕔 ${bar.timeStr} (${bar.daysLabel})</div>
+            </div>
+
+            <div class="vibe-telemetry">
+              <div class="telemetry-box">
+                <span class="tel-label">Music &amp; Nightlife</span>
+                <div class="music-row">
+                  ${renderEqualizer(bar.musicBars)}
+                  <span class="music-name">${bar.musicEmoji} ${bar.musicShort}</span>
+                </div>
+              </div>
+
+              <div class="telemetry-box crowd-${bar.crowdTier}">
+                <div class="crowd-head">
+                  <span class="tel-label">Crowd Vibe</span>
+                  <span class="crowd-badge ${bar.crowdTier}">${bar.crowdTag}</span>
+                </div>
+                <div class="crowd-segments" title="${bar.crowdDesc}">
+                  <div class="seg"></div>
+                  <div class="seg"></div>
+                  <div class="seg"></div>
+                </div>
+                <div class="seg-labels">
+                  <span>BASE</span>
+                  <span>MID</span>
+                  <span>LIT</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tags-row">
+              <span class="meta-tag ${stagClass}">${bar.stag}</span>
+              <span class="meta-tag">${bar.cover}</span>
+              ${bar.rooftop ? `<span class="meta-tag">🌇 Rooftop</span>` : ""}
+              ${bar.valet ? `<span class="meta-tag">🅿️ Valet</span>` : ""}
+              ${bar.liveSports ? `<span class="meta-tag">📺 Sports</span>` : ""}
+            </div>
+
+            <div class="metro-line">🚇 ${bar.metro}</div>
+
+            <div class="card-actions">
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="card-btn">📍 Maps</a>
+              ${callBtnHTML}
+              <button class="card-btn" data-share="${bar.id}">📤 Share</button>
+              <button class="card-btn ${inCrawl ? "in-crawl" : ""}" data-crawl="${bar.id}">
+                ${inCrawl ? "✓ Crawl" : "+ Crawl"}
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      function updateFilterButtonIndicator() {
+        const btn = document.getElementById("toggleMobileFiltersBtn");
+        const activeDropdowns = [state.area !== "ALL", state.type !== "ALL", state.stag !== "ALL", state.sort !== "active"].filter(Boolean).length;
+        btn.textContent = activeDropdowns > 0 ? `⚙️ Filters (${activeDropdowns})` : "⚙️ Filters";
+        btn.classList.toggle("has-filters", activeDropdowns > 0);
+      }
+
+      function applyFilters() {
+        const q = state.search.trim().toLowerCase();
+        updateFilterButtonIndicator();
+
+        filteredBars = allBars.filter(bar => {
+          if (state.happeningNow && !isHHNow(bar)) return false;
+          if (state.verifiedOnly && !bar.verified) return false;
+          if (state.cheapOnly && bar.beerPrice > 200) return false;
+          if (state.weekendOnly && !bar.weekendHH) return false;
+          if (state.stagFreeOnly && bar.stag !== "Stags Allowed Free") return false;
+          if (state.crowd !== "ALL" && bar.crowdTier !== state.crowd) return false;
+          if (state.music !== "ALL" && bar.musicId !== state.music) return false;
+          if (state.area !== "ALL" && bar.area !== state.area) return false;
+          if (state.type !== "ALL" && bar.type !== state.type) return false;
+          if (state.stag !== "ALL" && bar.stag !== state.stag) return false;
+
+          if (q) {
+            const hay = `${bar.name} ${bar.area} ${bar.address} ${bar.deal} ${bar.type} ${bar.metro} ${bar.musicLabel} ${bar.crowdTier} ${bar.crowdDesc}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filteredBars.sort((a, b) => {
+          if (state.sort === "active") {
+            const aLive = isHHNow(a) ? 1 : 0;
+            const bLive = isHHNow(b) ? 1 : 0;
+            if (bLive !== aLive) return bLive - aLive;
+            if (a.verified !== b.verified) return b.verified ? 1 : -1;
+            return (b.reviews || 0) - (a.reviews || 0);
+          }
+          if (state.sort === "rating") return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0);
+          if (state.sort === "lit") return b.crowdScore - a.crowdScore;
+          if (state.sort === "base") return a.crowdScore - b.crowdScore;
+          if (state.sort === "price") return a.beerPrice - b.beerPrice;
+          return a.name.localeCompare(b.name);
+        });
+
+        renderList();
+        if (!document.getElementById("mapViewSection").classList.contains("hidden")) {
+          renderMapMarkers();
+        }
+      }
+
+      function renderList() {
+        const grid = document.getElementById("barsGrid");
+        const countEl = document.getElementById("resultCount");
+        const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+        countEl.textContent = filteredBars.length.toLocaleString();
+
+        if (filteredBars.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:36px 20px;background:var(--surface);border-radius:14px;border:1px solid var(--border);">
+              <h3>No spots match this exact combo</h3>
+              <p style="color:var(--muted)">Try turning off "HH Now" or switching Crowd / Music filters.</p>
+              <button class="primary-btn" id="emptyResetBtn">Show All ${allBars.length.toLocaleString()} Venues</button>
+            </div>
+          `;
+          document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
+          loadMoreBtn.classList.add("hidden");
+          return;
+        }
+
+        const slice = filteredBars.slice(0, visibleCount);
+        grid.innerHTML = slice.map(createBarCardHTML).join("");
+
+        if (visibleCount < filteredBars.length) {
+          loadMoreBtn.classList.remove("hidden");
+          loadMoreBtn.textContent = `Show 30 more (${filteredBars.length - visibleCount} remaining)`;
+        } else {
+          loadMoreBtn.classList.add("hidden");
+        }
+      }
+
+      function renderMapMarkers() {
+        if (typeof L === "undefined") return;
+        if (!mapInstance) {
+          mapInstance = L.map("hydMap").setView([17.4326, 78.4071], 12);
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+            attribution: "&copy; OpenStreetMap &copy; CARTO"
+          }).addTo(mapInstance);
+          markersLayer = L.layerGroup().addTo(mapInstance);
+        }
+        markersLayer.clearLayers();
+
+        filteredBars.slice(0, 200).forEach(bar => {
+          const color = bar.crowdTier === "LIT" ? "#ff3b5c" : (bar.crowdTier === "MID" ? "#f59e0b" : "#38bdf8");
+          const marker = L.circleMarker([bar.lat, bar.lng], {
+            radius: 8,
+            fillColor: color,
+            color: "#0b0d12",
+            weight: 1.5,
+            fillOpacity: 0.92
+          });
+          marker.bindPopup(`
+            <div style="color:#111;min-width:190px">
+              <strong>${bar.name}</strong><br/>
+              <small>${bar.area} • ${bar.type}</small><br/>
+              <div style="margin:6px 0;padding:4px 6px;background:#fef3c7;border-radius:4px;">
+                <b>${bar.deal}</b><br/>
+                <small>${bar.timeStr} (${bar.daysLabel})</small>
+              </div>
+              <span>${bar.musicEmoji} ${bar.musicShort} | <b>${bar.crowdTag}</b></span>
+            </div>
+          `);
+          marker.addTo(markersLayer);
+        });
+
+        setTimeout(() => mapInstance.invalidateSize(), 100);
+      }
+
+      function toggleCrawl(id) {
+        if (crawlIds.includes(id)) {
+          crawlIds = crawlIds.filter(x => x !== id);
+        } else {
+          crawlIds.push(id);
+        }
+        localStorage.setItem("hyd_crawl_ids", JSON.stringify(crawlIds));
+        updateCrawlUI();
+        renderList();
+      }
+
+      function updateCrawlUI() {
+        document.getElementById("crawlCount").textContent = crawlIds.length;
+        document.getElementById("crawlCountMobile").textContent = crawlIds.length;
+        const listEl = document.getElementById("crawlList");
+        if (crawlIds.length === 0) {
+          listEl.innerHTML = `<p style="color:var(--muted)">Your crawl route is empty. Go back to List view and tap <strong>+ Crawl</strong> on 2–4 bars.</p>`;
+          return;
+        }
+        const chosen = crawlIds.map(id => allBars.find(b => b.id === id)).filter(Boolean);
+        listEl.innerHTML = chosen.map((b, idx) => `
+          <div class="crawl-item">
+            <div>
+              <span class="crawl-step">${idx + 1}</span>
+              <strong>${b.name}</strong> (${b.area}) — <span style="color:var(--amber)">${b.deal}</span>
+              <div style="font-size:12px;color:var(--muted);margin-left:32px;">
+                ${b.timeStr} • ${b.musicEmoji} ${b.musicShort} • ${b.crowdTag}
+              </div>
+            </div>
+            <button class="secondary-btn" data-crawl="${b.id}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      function shareBar(id) {
+        const b = allBars.find(x => x.id === id);
+        if (!b) return;
+        const text = `🍻 ${b.name} (${b.area})\nDeal: ${b.deal}\nTime: ${b.timeStr} (${b.daysLabel})\nVibe: ${b.crowdTag} | ${b.musicShort}`;
+        if (navigator.share) {
+          navigator.share({ title: b.name, text }).catch(() => {});
+        } else {
+          navigator.clipboard.writeText(text);
+          alert("Copied bar deal to clipboard — paste it on WhatsApp!");
+        }
+      }
+
+      function resetFilters() {
+        state.search = "";
+        state.area = "ALL";
+        state.type = "ALL";
+        state.stag = "ALL";
+        state.sort = "active";
+        state.happeningNow = false;
+        state.verifiedOnly = false;
+        state.cheapOnly = false;
+        state.weekendOnly = false;
+        state.stagFreeOnly = false;
+        state.crowd = "ALL";
+        state.music = "ALL";
+
+        document.getElementById("searchInput").value = "";
+        document.getElementById("areaSelect").value = "ALL";
+        document.getElementById("typeSelect").value = "ALL";
+        document.getElementById("stagSelect").value = "ALL";
+        document.getElementById("sortSelect").value = "active";
+
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        document.querySelector('.crowd-chip[data-crowd="ALL"]').classList.add("active");
+        document.querySelector('.music-chip[data-music="ALL"]').classList.add("active");
+
+        visibleCount = 30;
+        applyFilters();
+      }
+
+      function switchView(view) {
+        document.querySelectorAll(".view-btn, .bottom-nav-btn[data-view]").forEach(b => {
+          b.classList.toggle("active", b.dataset.view === view);
+        });
+        document.getElementById("listViewSection").classList.toggle("hidden", view !== "list");
+        document.getElementById("mapViewSection").classList.toggle("hidden", view !== "map");
+        document.getElementById("crawlViewSection").classList.toggle("hidden", view !== "crawl");
+        if (view === "map") renderMapMarkers();
+        if (view === "crawl") updateCrawlUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.addEventListener("click", e => {
+        const shareBtn = e.target.closest("[data-share]");
+        if (shareBtn) shareBar(Number(shareBtn.dataset.share));
+        const crawlBtn = e.target.closest("[data-crawl]");
+        if (crawlBtn) toggleCrawl(Number(crawlBtn.dataset.crawl));
+      });
+
+      // Mobile collapsible filter drawer toggle
+      document.getElementById("toggleMobileFiltersBtn").addEventListener("click", function () {
+        const grp = document.getElementById("dropdownsGroup");
+        const isHidden = grp.classList.toggle("collapsed-mobile");
+        this.setAttribute("aria-expanded", String(!isHidden));
+      });
+
+      initAreas();
+      updateLiveClock();
+      updateCrawlUI();
+      setInterval(updateLiveClock, 60000);
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.search = e.target.value; visibleCount = 30; applyFilters();
+      });
+      document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        state.search = ""; document.getElementById("searchInput").value = ""; applyFilters();
+      });
+      document.getElementById("areaSelect").addEventListener("change", e => {
+        state.area = e.target.value; visibleCount = 30; applyFilters();
+      });
+      document.getElementById("typeSelect").addEventListener("change", e => {
+        state.type = e.target.value; visibleCount = 30; applyFilters();
+      });
+      document.getElementById("stagSelect").addEventListener("change", e => {
+        state.stag = e.target.value; visibleCount = 30; applyFilters();
+      });
+      document.getElementById("sortSelect").addEventListener("change", e => {
+        state.sort = e.target.value; visibleCount = 30; applyFilters();
+      });
+
+      [
+        ["chipHappeningNow", "happeningNow"],
+        ["chipVerified", "verifiedOnly"],
+        ["chipCheap", "cheapOnly"],
+        ["chipWeekend", "weekendOnly"],
+        ["chipStagFree", "stagFreeOnly"]
+      ].forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener("click", function () {
+          state[key] = !state[key];
+          this.classList.toggle("active", state[key]);
+          visibleCount = 30;
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll(".crowd-chip").forEach(btn => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".crowd-chip").forEach(b => b.classList.remove("active"));
+          this.classList.add("active");
+          state.crowd = this.dataset.crowd;
+          visibleCount = 30;
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll(".music-chip").forEach(btn => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".music-chip").forEach(b => b.classList.remove("active"));
+          this.classList.add("active");
+          state.music = this.dataset.music;
+          visibleCount = 30;
+          applyFilters();
+        });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", resetFilters);
+      document.getElementById("loadMoreBtn").addEventListener("click", () => {
+        visibleCount += 30;
+        renderList();
+      });
+
+      document.querySelectorAll(".view-btn, .bottom-nav-btn[data-view]").forEach(btn => {
+        btn.addEventListener("click", function () {
+          switchView(this.dataset.view);
+        });
+      });
+
+      function openLucky() {
+        const pool = filteredBars.length > 0 ? filteredBars : allBars;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("luckyContent").innerHTML = createBarCardHTML(pick);
+        document.getElementById("luckyModal").classList.remove("hidden");
+      }
+      document.getElementById("spinBtn").addEventListener("click", openLucky);
+      document.getElementById("spinBtnMobile").addEventListener("click", openLucky);
+      document.getElementById("spinAgainBtn").addEventListener("click", openLucky);
+      document.getElementById("closeLuckyModal").addEventListener("click", () => {
+        document.getElementById("luckyModal").classList.add("hidden");
+      });
+      document.getElementById("closeLuckyBtn2").addEventListener("click", () => {
+        document.getElementById("luckyModal").classList.add("hidden");
+      });
+
+      document.getElementById("copyCrawlBtn").addEventListener("click", () => {
+        const chosen = crawlIds.map(id => allBars.find(b => b.id === id)).filter(Boolean);
+        if (!chosen.length) return alert("Add bars to your crawl first!");
+        const lines = chosen.map((b, i) => `${i + 1}. ${b.name} (${b.area}) — ${b.deal} [${b.timeStr}] • ${b.crowdTag}`);
+        navigator.clipboard.writeText("🍻 Hyderabad Bar Crawl:\n" + lines.join("\n"));
+        alert("Crawl itinerary copied to clipboard!");
+      });
+      document.getElementById("clearCrawlBtn").addEventListener("click", () => {
+        crawlIds = [];
+        localStorage.setItem("hyd_crawl_ids", "[]");
+        updateCrawlUI();
+        renderList();
+      });
+
+      document.getElementById("openSuggestModalBtn").addEventListener("click", () => {
+        document.getElementById("suggestModal").classList.remove("hidden");
+      });
+      document.getElementById("closeSuggestModal").addEventListener("click", () => {
+        document.getElementById("suggestModal").classList.add("hidden");
+      });
+      document.getElementById("suggestForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const tier = document.getElementById("sugCrowd").value;
+        const newBar = {
+          id: allBars.length + 1,
+          name: document.getElementById("sugName").value,
+          area: document.getElementById("sugArea").value,
+          address: document.getElementById("sugArea").value + ", Hyderabad",
+          metro: "Hyderabad Metro Nearby",
+          type: "Pub",
+          deal: document.getElementById("sugDeal").value,
+          dealBadge: "NEW SUBMISSION",
+          beerPrice: 220,
+          daysLabel: "Daily",
+          days: [0,1,2,3,4,5,6],
+          startHour: 16,
+          endHour: 21,
+          timeStr: "4:00 PM – 9:00 PM",
+          weekendHH: true,
+          stag: "Stags Allowed Free",
+          cover: "No Cover",
+          verified: false,
+          rooftop: false,
+          valet: true,
+          liveSports: false,
+          musicId: tier === "LIT" ? "club" : (tier === "MID" ? "dj" : "chill"),
+          musicLabel: tier === "LIT" ? "Club / Dancefloor" : "Live DJ Sets",
+          musicShort: tier === "LIT" ? "Club / Dancefloor" : "Live DJ Sets",
+          musicEmoji: tier === "LIT" ? "🪩" : "🎧",
+          musicBars: tier === "LIT" ? 5 : (tier === "MID" ? 4 : 2),
+          crowdTier: tier,
+          crowdTag: tier === "LIT" ? "LIT 🔥" : (tier === "MID" ? "MID ⚡" : "BASE 🧊"),
+          crowdScore: tier === "LIT" ? 90 : (tier === "MID" ? 60 : 30),
+          crowdDesc: "Submitted via form",
+          rating: 4.5,
+          reviews: 1,
+          phone: "",
+          lat: 17.4326,
+          lng: 78.4071
+        };
+        allBars.unshift(newBar);
+        document.getElementById("suggestModal").classList.add("hidden");
+        e.target.reset();
+        resetFilters();
+        alert("Added to the top of the list!");
+      });
+
+      applyFilters();
+      if (filteredBars.length === 0) {
+        state.happeningNow = false;
+        document.getElementById("chipHappeningNow").classList.remove("active");
+        applyFilters();
+      }
+    })();
+  </script>
 </body>
 </html>
